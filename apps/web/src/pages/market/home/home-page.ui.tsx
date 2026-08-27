@@ -5,8 +5,9 @@ import { FormTrade } from '@/features/competition/trade';
 import { ChartCandle } from '@/features/market/chart';
 import { FormAddWatch, TableWatchlist } from '@/features/market/quote';
 import { TableRanking } from '@/features/market/ranking';
+import { symbolLabel } from '@/shared/lib';
 import type { SelectedSymbol } from '@/shared/lib';
-import { ErrorBoundary, Panel, StarButton, StatusDot } from '@/shared/ui';
+import { Dialog, ErrorBoundary, Panel, StarButton, StatusDot } from '@/shared/ui';
 
 const UPSTREAM_TONE = {
   ready: 'ok',
@@ -34,6 +35,7 @@ export const HomePage = () => {
   const watch = useWatchlist();
   const session = useSessionState();
   const [selected, setSelected] = useState<SelectedSymbol>(DEFAULT_SYMBOL);
+  const [isTradeOpen, setIsTradeOpen] = useState(false);
   const codes = watch.items.map((item) => item.code);
 
   return (
@@ -90,18 +92,35 @@ export const HomePage = () => {
         </div>
 
         <div className="stack">
-          <Panel title="차트">
+          <Panel
+            title="차트"
+            actions={
+              <button
+                type="button"
+                className="btn-chart-order"
+                onClick={() => setIsTradeOpen(true)}
+              >
+                주문
+              </button>
+            }
+          >
             <ChartCandle code={selected.code} name={selected.name} />
-          </Panel>
-
-          <Panel title="주문 (모의투자 경쟁)">
-            {/* 종목이 바뀌면 폼을 갈아끼운다 — 수량·구분도 새 종목 기준으로 다시 정한다. */}
-            <ErrorBoundary context="home:trade">
-              <FormTrade key={selected.code} symbol={selected} />
-            </ErrorBoundary>
           </Panel>
         </div>
       </div>
+
+      {/* 주문은 화면을 상시 차지하지 않고 Modal 로 띄운다. 종목이 바뀌면 폼을 갈아끼운다
+          (key) — 수량·구분도 새 종목 기준으로 다시 정한다. */}
+      <Dialog
+        open={isTradeOpen}
+        onClose={() => setIsTradeOpen(false)}
+        title={'주문 — ' + symbolLabel(selected)}
+        size="wide"
+      >
+        <ErrorBoundary context="home:trade">
+          <FormTrade key={selected.code} symbol={selected} />
+        </ErrorBoundary>
+      </Dialog>
     </div>
   );
 };

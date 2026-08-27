@@ -3,8 +3,9 @@ import { useWatchlist } from '@/entities/watchlist/item';
 import { FormTrade } from '@/features/competition/trade';
 import { ChartCandle } from '@/features/market/chart';
 import { FormAddWatch, TableWatchlist } from '@/features/market/quote';
+import { symbolLabel } from '@/shared/lib';
 import type { SelectedSymbol } from '@/shared/lib';
-import { ErrorBoundary, Panel, StarButton } from '@/shared/ui';
+import { Dialog, ErrorBoundary, Panel, StarButton } from '@/shared/ui';
 
 /** 첫 진입에 보여줄 종목. 관심종목이 비어 있어도 차트가 빈 패널로 남지 않게 한다. */
 const DEFAULT_SYMBOL: SelectedSymbol = { code: '005930', name: '삼성전자' };
@@ -21,6 +22,7 @@ const DEFAULT_SYMBOL: SelectedSymbol = { code: '005930', name: '삼성전자' };
 export const WatchlistPage = () => {
   const watch = useWatchlist();
   const [selected, setSelected] = useState<SelectedSymbol>(DEFAULT_SYMBOL);
+  const [isTradeOpen, setIsTradeOpen] = useState(false);
 
   const codes = watch.items.map((item) => item.code);
 
@@ -63,18 +65,34 @@ export const WatchlistPage = () => {
         </Panel>
 
         <div className="stack">
-          <Panel title="차트">
+          <Panel
+            title="차트"
+            actions={
+              <button
+                type="button"
+                className="btn-chart-order"
+                onClick={() => setIsTradeOpen(true)}
+              >
+                주문
+              </button>
+            }
+          >
             <ChartCandle code={selected.code} name={selected.name} />
-          </Panel>
-
-          <Panel title="주문 (모의투자 경쟁)">
-            {/* 종목이 바뀌면 폼을 갈아끼운다 — 수량·구분도 새 종목 기준으로 다시 정한다. */}
-            <ErrorBoundary context="watchlist:trade">
-              <FormTrade key={selected.code} symbol={selected} />
-            </ErrorBoundary>
           </Panel>
         </div>
       </div>
+
+      {/* 주문은 상시 표시하지 않고 차트 우상단 버튼으로 Modal 을 띄운다. */}
+      <Dialog
+        open={isTradeOpen}
+        onClose={() => setIsTradeOpen(false)}
+        title={'주문 — ' + symbolLabel(selected)}
+        size="wide"
+      >
+        <ErrorBoundary context="watchlist:trade">
+          <FormTrade key={selected.code} symbol={selected} />
+        </ErrorBoundary>
+      </Dialog>
     </div>
   );
 };

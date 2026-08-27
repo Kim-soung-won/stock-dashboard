@@ -8,6 +8,8 @@ interface DialogProps {
   children: ReactNode;
   /** 확인·취소 버튼 자리. 없으면 푸터를 그리지 않는다. */
   footer?: ReactNode;
+  /** 'wide' 면 폭을 넓힌다 — 내용이 세로로 길어 스크롤이 생기는 폼(주문 등)을 2열로 분산할 때. */
+  size?: 'default' | 'wide';
 }
 
 /**
@@ -19,7 +21,7 @@ interface DialogProps {
  * 닫히는 경로가 세 갈래(Esc·배경 클릭·버튼)라 전부 `onClose` 로 모은다 — 열림 상태는
  * 상위가 소유하고, 이 컴포넌트는 그 상태를 DOM 에 반영만 한다.
  */
-export const Dialog = ({ open, onClose, title, children, footer }: DialogProps) => {
+export const Dialog = ({ open, onClose, title, children, footer, size = 'default' }: DialogProps) => {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export const Dialog = ({ open, onClose, title, children, footer }: DialogProps) 
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={size === 'wide' ? 'dialog dialog--wide' : 'dialog'}
       aria-label={title}
       // 배경(::backdrop)을 누르면 닫는다. 내용 영역 클릭은 여기까지 올라오지 않는다.
       onClick={(event) => {

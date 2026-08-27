@@ -40,7 +40,7 @@ React + Vite 대시보드(FSD 4계층). 이 파일은 **이 앱의 기능 인벤
 | auth/login | `form-login` | 닉네임+PIN 참가/로그인 |
 | competition/leaderboard | `table-leaderboard`·`chart-leaderboard` | 실시간 순위표(WS) + **일별 종가 추이 라인차트**(ECharts, 최근 30일, 일별 스냅샷 REST) |
 | competition/portfolio | `summary-portfolio`·`table-holdings`·`table-trades` | 포트폴리오 요약·보유·체결 |
-| competition/trade | `form-trade`(+`trade-confirm` 코로케이션) | 시장가 페이퍼 매매(종목명 검색 + `symbol` prop 프리필, **장 운영시간 밖 잠금**, **확인 다이얼로그로 예수금 영향 안내 후 체결**) |
+| competition/trade | `form-trade`(+`trade-confirm` 코로케이션) | 시장가 페이퍼 매매 — **차트 우상단 "주문" 버튼이 여는 Modal**(상시 표시 안 함). 종목명 검색 + `symbol` 프리필, **%프리셋(예수금·보유수량의 25/50/75/100%)**, 수량 바뀔 때마다 **예상 주문금액·체결 후 예수금 상시 노출**(Modal 자체가 확인), **장 운영시간 밖 잠금**, 확정 하나로 체결 |
 | market/chart | `chart-candle` | 봉 차트(ECharts). 헤더에 **종목명** 표기(`name` prop) |
 | market/quote | `table-watchlist`·`form-add-watch` | 관심종목 실시간 시세표 + **종목명 검색 추가 폼**(대시보드·관심종목 페이지 공용) |
 | market/ranking | `table-ranking` | 순위표(인기·시가총액·거래량·거래대금·등락률) + **★ 관심 토글** |
@@ -69,7 +69,7 @@ React + Vite 대시보드(FSD 4계층). 이 파일은 **이 앱의 기능 인벤
 | 사용자 식별 | 모든 요청에 `X-User-Id`(디바이스 id) 첨부 | `shared/api/base`, `shared/lib/client-id.ts` |
 | 디버그 패널 | 에러·쿼리 실패·실시간 변화 창구(`Ctrl+Shift+D`) | `shared/ui/debug-panel` |
 | 공용 UI | `Panel`·`Dialog`·`StatusDot`·`ValueText`·`ErrorBoundary`·`QueryErrorBoundary`·`StaleOverlay` | `shared/ui` |
-| 다이얼로그 | 네이티브 `<dialog>` + `showModal()` — 포커스 트랩·Esc·배경은 브라우저가 처리 | `shared/ui/dialog` |
+| 다이얼로그 | 네이티브 `<dialog>` + `showModal()` — 포커스 트랩·Esc·배경은 브라우저가 처리. `size="wide"`(720px)로 넓힐 수 있다 | `shared/ui/dialog` |
 | 디자인 토큰 | 타입 스케일·컨트롤 높이·여백·모서리 (아래 표) | `src/index.css` `:root` |
 
 > 관심종목 ★ 는 `market/symbol`·`market/ranking` 행에 통합돼 있다(feature → `entities/watchlist`
@@ -82,14 +82,22 @@ React + Vite 대시보드(FSD 4계층). 이 파일은 **이 앱의 기능 인벤
 > 입력을 쓰면서도 feature 끼리 import 하지 않는다.
 >
 > **돈이 오가는 동작은 금액을 먼저 보여준다.** 시장가라 사용자는 얼마가 빠져나가는지
-> 모른 채 버튼을 누른다 — `FormTrade` 는 바로 체결하지 않고 `Dialog` 로 거래대금·수수료·
-> 세금과 **체결 후 예수금**을 보여준 뒤 확정을 받는다. 금액 계산은 서버가 실제 현금을
-> 옮길 때 쓰는 식(`@stock/contracts` 의 `previewTrade`)과 같은 것이라 어긋나지 않는다.
+> 모른 채 버튼을 누른다 — `FormTrade` 는 수량이 바뀔 때마다 거래대금·수수료·세금과
+> **체결 후 예수금**을 본문에 상시 노출하고(`previewTrade`), **이 Modal 자체가 확인 화면**이
+> 되어 확정 하나로 체결한다(별도 확인 다이얼로그 없음 — Dialog 중첩 회피). **%프리셋**은
+> 예수금(매수)·보유수량(매도)의 25/50/75/100% 로 수량을 잡는다(`maxTradableQuantity`·
+> `quantityForPercent`, entities/portfolio). 금액 계산은 서버가 실제 현금을 옮길 때 쓰는
+> 식(`@stock/contracts` 의 `previewTrade`)과 같은 것이라 어긋나지 않는다.
 >
-> **종목을 고르면 차트와 주문 창이 함께 따라온다.** 표(feature)는 `SelectSymbol` 콜백으로
-> `{code, name}` 을 올려보내고, 페이지가 상태로 쥐고 `ChartCandle`·`FormTrade` 에 내린다.
-> 이름을 함께 넘기므로 차트 제목·주문 폼이 이름을 다시 조회하지 않는다. 종목이 바뀌면
-> `key={selected.code}` 로 주문 폼을 갈아끼운다(수량·구분도 새 종목 기준으로 다시 정한다).
+> **주문은 화면을 상시 차지하지 않고 Modal 로 띄운다.** 차트가 있는 세 화면(**메인·종목
+> 탐색·관심종목**) 모두, 차트 `Panel` 의 우상단 `actions` 슬롯에 "주문" 버튼을 두고, 열림
+> 상태는 각 페이지가 소유해 `Dialog size="wide"` 안에 `FormTrade` 를 렌더한다(feature/entities
+> 는 안 건드리고 page 조립만 — 계층 위반 0). Modal 은 내부 스크롤 없이 폼을 좌·우 2열로
+> 분산한다(`.dialog--wide .form-trade`).
+> 표(feature)는 `SelectSymbol` 콜백으로 `{code, name}` 을 올려보내고, 페이지가 상태로 쥐고
+> `ChartCandle` 과 Modal 의 `FormTrade` 에 내린다. 이름을 함께 넘기므로 차트 제목·주문 폼이
+> 이름을 다시 조회하지 않는다. 종목이 바뀌면 `key={selected.code}` 로 주문 폼을 갈아끼운다
+> (수량·구분도 새 종목 기준으로 다시 정한다).
 > 주문 창은 **페이퍼 매매**(경쟁)다 — 실계좌 주문은 프로필 드롭다운의 `주문·이력` 화면에만 있다.
 >
 > 프로필 진입점: 리더보드 닉네임 → `/profile/:id` 링크, 헤더 프로필 드롭다운 → `/profile/me`.
