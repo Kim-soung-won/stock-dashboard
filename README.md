@@ -63,6 +63,26 @@ docker compose up -d --build
 # 접속: http://<서버IP>:10888
 ```
 
+### 패치 배포 (이미지 버전 교체)
+
+이미지 태그는 `docker-compose.yml` 에서 `${TAG:-latest}` 로 매긴다. 패치마다 버전을 올려
+그 버전으로 이미지를 다시 빌드·기동하려면 `release` 스크립트를 쓴다 — **버전은 루트
+`package.json` 의 semver** 를 기준으로 한다.
+
+```bash
+pnpm release          # 패치 bump (0.1.0 → 0.1.1) 후 그 태그로 빌드·재기동, latest 갱신
+pnpm release:minor    # 0.1.x → 0.2.0
+pnpm release:major    # → 1.0.0
+TAG=0.3.0 pnpm release # bump 없이 명시한 버전으로
+
+# 롤백: 이전 버전 태그로 다시 올린다(이미지가 남아 있으면 재빌드 없이)
+TAG=0.1.0 docker compose up -d
+```
+
+- 스크립트는 `package.json` 버전만 올린다(git 커밋·태그는 만들지 않는다) — **버전 bump 는
+  직접 커밋**해서 배포된 버전을 이력에 남긴다.
+- 이미지는 `stock-api:<버전>`·`stock-web:<버전>` 로 태깅되고, `latest` 도 최신으로 갱신된다.
+
 | 파일 | 역할 |
 | --- | --- |
 | `Dockerfile.api` | 패키지→BFF 빌드, 런타임에 `prisma migrate deploy` 후 기동 (내부 :4000) |

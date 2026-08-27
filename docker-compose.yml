@@ -3,7 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.api
-    image: stock-api:latest
+    # 태그는 릴리스 버전(TAG)으로 매긴다. 지정 없으면 latest. scripts/release.sh 참고.
+    image: stock-api:${TAG:-latest}
     container_name: stock-bff
     platform: linux/amd64
     restart: unless-stopped
@@ -29,7 +30,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
-    image: stock-web:latest
+    image: stock-web:${TAG:-latest}
     container_name: stock-web
     platform: linux/amd64
     restart: unless-stopped
