@@ -1,7 +1,7 @@
 {
   "name": "stock",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "키움증권 OpenAPI 기반 실시간 시세 대시보드 + 계좌/주문 연동",
   "packageManager": "pnpm@10.5.2",
   "engines": {
