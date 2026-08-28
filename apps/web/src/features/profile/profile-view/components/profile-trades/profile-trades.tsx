@@ -1,6 +1,6 @@
 import type { PaperTrade } from '@stock/contracts';
 import { formatWon } from '@/shared/lib';
-import { ValueText } from '@/shared/ui';
+import { SymbolLink, ValueText } from '@/shared/ui';
 
 const SIDE_LABEL = { buy: '매수', sell: '매도' } as const;
 
@@ -26,8 +26,10 @@ export const ProfileTrades = ({ trades }: { trades: PaperTrade[] }) => {
           <tr key={trade.id}>
             <td className="grid__code">{new Date(trade.at).toLocaleString('ko-KR')}</td>
             <td>
-              <span className="grid__name">{trade.name}</span>
-              <span className="grid__code">{trade.code}</span>
+              <SymbolLink code={trade.code}>
+                <span className="grid__name">{trade.name}</span>
+                <span className="grid__code">{trade.code}</span>
+              </SymbolLink>
             </td>
             <td>
               <ValueText

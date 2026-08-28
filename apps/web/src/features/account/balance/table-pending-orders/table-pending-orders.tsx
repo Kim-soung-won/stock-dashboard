@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { balanceQueries } from '@/entities/account/balance';
 import { formatQuantity, formatWon } from '@/shared/lib';
+import { SymbolLink } from '@/shared/ui';
 
 interface TablePendingOrdersProps {
   /** 특정 종목만 볼 때 */
@@ -35,8 +36,10 @@ export const TablePendingOrders = ({ code }: TablePendingOrdersProps) => {
           <tr key={order.orderNo}>
             <td>{order.orderNo}</td>
             <td>
-              <span className="grid__name">{order.name}</span>
-              <span className="grid__code">{order.code}</span>
+              <SymbolLink code={order.code}>
+                <span className="grid__name">{order.name}</span>
+                <span className="grid__code">{order.code}</span>
+              </SymbolLink>
             </td>
             <td>{order.side === 'buy' ? '매수' : '매도'}</td>
             <td className="grid__num">

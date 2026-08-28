@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CandleInterval } from '@stock/contracts';
 import { chartQueries } from '@/entities/market/chart';
-import { QueryErrorBoundary } from '@/shared/ui';
+import { QueryErrorBoundary, SymbolLink } from '@/shared/ui';
 import { INTERVAL_LABEL, SELECTABLE_INTERVALS } from './chart-candle.constants';
 import { ChartCandleCanvas } from './components/chart-candle-canvas';
 
@@ -28,8 +28,10 @@ export const ChartCandle = ({ code, name, defaultInterval = 'day' }: ChartCandle
   return (
     <div className="chart">
       <div className="chart__head">
-        <span className="chart__name">{name ?? code}</span>
-        {name ? <span className="chart__code">{code}</span> : null}
+        <SymbolLink code={code}>
+          <span className="chart__name">{name ?? code}</span>
+          {name ? <span className="chart__code">{code}</span> : null}
+        </SymbolLink>
       </div>
 
       <div className="interval-switch">

@@ -1,6 +1,6 @@
 import type { Holding } from '@stock/contracts';
 import { formatRate, formatSignedWon, formatWon } from '@/shared/lib';
-import { ValueText } from '@/shared/ui';
+import { SymbolLink, ValueText } from '@/shared/ui';
 
 /** 프로필 공개 보유 종목(읽기 전용). 손익 부호로 방향색을 정한다. */
 export const ProfileHoldings = ({ holdings }: { holdings: Holding[] }) => {
@@ -27,8 +27,10 @@ export const ProfileHoldings = ({ holdings }: { holdings: Holding[] }) => {
           return (
             <tr key={holding.code}>
               <td>
-                <span className="grid__name">{holding.name}</span>
-                <span className="grid__code">{holding.code}</span>
+                <SymbolLink code={holding.code}>
+                  <span className="grid__name">{holding.name}</span>
+                  <span className="grid__code">{holding.code}</span>
+                </SymbolLink>
               </td>
               <td className="grid__num">{holding.quantity.toLocaleString('ko-KR')}</td>
               <td className="grid__num">{formatWon(holding.averagePrice)}</td>

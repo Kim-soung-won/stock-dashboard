@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { balanceQueries, sortPositions } from '@/entities/account/balance';
 import { mergeTick, quoteQueries, useTickStream } from '@/entities/market/quote';
 import { formatQuantity, formatWon } from '@/shared/lib';
-import { ValueText } from '@/shared/ui';
+import { SymbolLink, ValueText } from '@/shared/ui';
 import { PnlCell } from './components/pnl-cell';
 
 /**
@@ -37,8 +37,10 @@ export const TableBalance = () => {
           return (
             <tr key={position.code}>
               <td>
-                <span className="grid__name">{position.name}</span>
-                <span className="grid__code">{position.code}</span>
+                <SymbolLink code={position.code}>
+                  <span className="grid__name">{position.name}</span>
+                  <span className="grid__code">{position.code}</span>
+                </SymbolLink>
               </td>
               <td className="grid__num">{formatQuantity(position.quantity)}</td>
               <td className="grid__num">{formatWon(position.averagePrice)}</td>

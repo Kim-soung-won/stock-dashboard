@@ -1762,3 +1762,18 @@ button:disabled {
   box-shadow: none;
   color: var(--text-dim);
 }
+
+/* ---------- 종목 라벨 → 종목 탐색 바로가기 (SymbolLink) */
+.symbol-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.symbol-link:hover .grid__name,
+.symbol-link:hover .chart__name {
+  text-decoration: underline;
+}
+/* 순수 텍스트 라벨(관심칩 등)은 자식 span 이 없으므로 자신에 밑줄. */
+.symbol-link:hover {
+  text-decoration: underline;
+}

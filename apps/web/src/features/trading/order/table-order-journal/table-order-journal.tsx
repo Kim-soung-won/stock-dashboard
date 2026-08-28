@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ORDER_STATUS_LABEL, SIDE_LABEL, orderQueries } from '@/entities/trading/order';
 import { formatQuantity, formatWon } from '@/shared/lib';
+import { SymbolLink } from '@/shared/ui';
 
 /**
  * 주문 저널.
@@ -31,8 +32,10 @@ export const TableOrderJournal = () => {
           <tr key={order.id}>
             <td>{new Date(order.createdAt).toLocaleTimeString('ko-KR')}</td>
             <td>
-              <span className="grid__name">{order.name ?? order.code}</span>
-              <span className="grid__code">{order.code}</span>
+              <SymbolLink code={order.code}>
+                <span className="grid__name">{order.name ?? order.code}</span>
+                <span className="grid__code">{order.code}</span>
+              </SymbolLink>
             </td>
             <td>{SIDE_LABEL[order.side]}</td>
             <td className="grid__num">

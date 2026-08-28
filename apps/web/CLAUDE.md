@@ -64,6 +64,7 @@ React + Vite 대시보드(FSD 4계층). 이 파일은 **이 앱의 기능 인벤
 | 명암 모드 | 다크 ↔ 라이트(각 테마별 팔레트) | `shared/lib/mode-store.ts`, `shared/ui/mode-toggle` |
 | 관심 토글 | 순수 표시용 ★ 버튼(데이터는 `entities/watchlist`) | `shared/ui/star-button` |
 | 종목 검색 입력 | 순수 표시용 자동완성 콤보박스(데이터는 `entities/market/symbol`) | `shared/ui/symbol-search-input` |
+| 종목 라벨 바로가기 | 종목명/코드 라벨을 감싸면 클릭 시 **종목 탐색(`/market/symbols?q=<code>`)** 으로 이동. 행-선택 표(관심·순위)는 `stopRowClick` 로 선택과 공존. 표시 마크업은 그대로 두고 클릭만 얹는다 | `shared/ui/symbol-link` |
 | 선택 종목 | 화면이 들고 다니는 `{code, name}` + `symbolLabel` (표 → 차트·주문 폼) | `shared/lib/selected-symbol.ts` |
 | 프로필 드롭다운 | 내 화면 4개 + 로그아웃(바깥 클릭·Escape·경로 변경 시 닫힘) | `src/user-menu.tsx` |
 | 사용자 식별 | 모든 요청에 `X-User-Id`(디바이스 id) 첨부 | `shared/api/base`, `shared/lib/client-id.ts` |

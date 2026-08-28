@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { FormTrade } from '@/features/competition/trade';
 import { ChartCandle } from '@/features/market/chart';
 import { TableSymbols } from '@/features/market/symbol';
@@ -19,6 +20,9 @@ const DEFAULT_SYMBOL: SelectedSymbol = { code: '005930', name: '삼성전자' };
 export const SymbolsPage = () => {
   const [selected, setSelected] = useState<SelectedSymbol>(DEFAULT_SYMBOL);
   const [isTradeOpen, setIsTradeOpen] = useState(false);
+  // 종목 라벨(SymbolLink)로 들어오면 `?q=<code>` 로 검색어를 프리필한다.
+  const [searchParams] = useSearchParams();
+  const initialKeyword = searchParams.get('q') ?? '';
 
   return (
     <div className="page">
@@ -28,7 +32,7 @@ export const SymbolsPage = () => {
 
       <div className="layout-two">
         <Panel title="전체 종목">
-          <TableSymbols onSelect={setSelected} />
+          <TableSymbols initialKeyword={initialKeyword} onSelect={setSelected} />
         </Panel>
 
         <div className="stack">

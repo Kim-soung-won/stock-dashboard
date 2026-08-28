@@ -2,7 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { mergeTick, quoteQueries, useTickStream } from '@/entities/market/quote';
 import { formatCompact, formatRate, formatSignedWon, formatWon } from '@/shared/lib';
 import type { SelectSymbol } from '@/shared/lib';
-import { ValueText } from '@/shared/ui';
+import { SymbolLink, ValueText } from '@/shared/ui';
 
 interface TableWatchlistProps {
   codes: string[];
@@ -55,8 +55,10 @@ export const TableWatchlist = ({ codes, onSelect }: TableWatchlistProps) => {
             className={onSelect ? 'grid__row--clickable' : undefined}
           >
             <td>
-              <span className="grid__name">{quote?.name ?? '-'}</span>
-              <span className="grid__code">{code}</span>
+              <SymbolLink code={code} stopRowClick>
+                <span className="grid__name">{quote?.name ?? '-'}</span>
+                <span className="grid__code">{code}</span>
+              </SymbolLink>
             </td>
             <td className="grid__num">
               <ValueText

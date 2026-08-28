@@ -6,7 +6,7 @@ import { useTickStream } from '@/entities/market/quote';
 import { useWatchlist } from '@/entities/watchlist/item';
 import { formatCompact, formatRate, formatSignedWon, formatWon } from '@/shared/lib';
 import type { SelectSymbol } from '@/shared/lib';
-import { StaleOverlay, StarButton, ValueText } from '@/shared/ui';
+import { StaleOverlay, StarButton, SymbolLink, ValueText } from '@/shared/ui';
 
 interface RankingRowsProps {
   kind: RankingKind;
@@ -82,11 +82,13 @@ export const RankingRows = ({ kind, market, onSelect }: RankingRowsProps) => {
                   ) : null}
                 </td>
                 <td>
-                  <span className="grid__name">{item.name}</span>
-                  <span className="grid__code">
-                    {item.code}
-                    {tick ? ' · 실시간' : ''}
-                  </span>
+                  <SymbolLink code={item.code} stopRowClick>
+                    <span className="grid__name">{item.name}</span>
+                    <span className="grid__code">
+                      {item.code}
+                      {tick ? ' · 실시간' : ''}
+                    </span>
+                  </SymbolLink>
                 </td>
                 <td className="grid__num">
                   <ValueText value={formatWon(price)} direction={direction} />

@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { portfolioQueries } from '@/entities/competition/portfolio';
 import { formatQuantity, formatRate, formatSignedWon, formatWon, signDirection } from '@/shared/lib';
-import { ValueText } from '@/shared/ui';
+import { SymbolLink, ValueText } from '@/shared/ui';
 
 /** 보유 종목 — 현재가로 평가한 스냅샷(서버 계산). */
 export const TableHoldings = () => {
@@ -26,8 +26,10 @@ export const TableHoldings = () => {
           return (
             <tr key={holding.code}>
               <td>
-                <span className="grid__name">{holding.name}</span>
-                <span className="grid__code">{holding.code}</span>
+                <SymbolLink code={holding.code}>
+                  <span className="grid__name">{holding.name}</span>
+                  <span className="grid__code">{holding.code}</span>
+                </SymbolLink>
               </td>
               <td className="grid__num">{formatQuantity(holding.quantity)}</td>
               <td className="grid__num">{formatWon(holding.averagePrice)}</td>

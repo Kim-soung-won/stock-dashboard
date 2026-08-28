@@ -7,7 +7,7 @@ import { FormAddWatch, TableWatchlist } from '@/features/market/quote';
 import { TableRanking } from '@/features/market/ranking';
 import { symbolLabel } from '@/shared/lib';
 import type { SelectedSymbol } from '@/shared/lib';
-import { Dialog, ErrorBoundary, Panel, StarButton, StatusDot } from '@/shared/ui';
+import { Dialog, ErrorBoundary, Panel, StarButton, StatusDot, SymbolLink } from '@/shared/ui';
 
 const UPSTREAM_TONE = {
   ready: 'ok',
@@ -78,7 +78,7 @@ export const HomePage = () => {
                   {watch.items.map((item) => (
                     <span key={item.code} className="watch-chip">
                       <StarButton watched onToggle={() => watch.remove(item.code)} />
-                      {item.name ?? item.code}
+                      <SymbolLink code={item.code}>{item.name ?? item.code}</SymbolLink>
                     </span>
                   ))}
                 </div>

@@ -5,7 +5,7 @@ import { ChartCandle } from '@/features/market/chart';
 import { FormAddWatch, TableWatchlist } from '@/features/market/quote';
 import { symbolLabel } from '@/shared/lib';
 import type { SelectedSymbol } from '@/shared/lib';
-import { Dialog, ErrorBoundary, Panel, StarButton } from '@/shared/ui';
+import { Dialog, ErrorBoundary, Panel, StarButton, SymbolLink } from '@/shared/ui';
 
 /** 첫 진입에 보여줄 종목. 관심종목이 비어 있어도 차트가 빈 패널로 남지 않게 한다. */
 const DEFAULT_SYMBOL: SelectedSymbol = { code: '005930', name: '삼성전자' };
@@ -56,7 +56,7 @@ export const WatchlistPage = () => {
                 {watch.items.map((item) => (
                   <span key={item.code} className="watch-chip">
                     <StarButton watched onToggle={() => watch.remove(item.code)} />
-                    {item.name ?? item.code}
+                    <SymbolLink code={item.code}>{item.name ?? item.code}</SymbolLink>
                   </span>
                 ))}
               </div>

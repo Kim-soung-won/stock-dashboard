@@ -7,6 +7,7 @@ export { StaleOverlay } from './stale-overlay';
 export { ModeToggle } from './mode-toggle';
 export { StarButton } from './star-button';
 export { StatusDot } from './status-dot';
+export { SymbolLink } from './symbol-link';
 export { SymbolSearchInput } from './symbol-search-input';
 export type { SymbolOption } from './symbol-search-input';
 export { ThemeToggle } from './theme-toggle';
