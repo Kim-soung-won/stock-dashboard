@@ -16,7 +16,7 @@ import { quoteQueries, useTickStream } from '@/entities/market/quote';
 import { useMarketHours } from '@/entities/market/session';
 import { useSymbolPicker } from '@/entities/market/symbol';
 import type { SeedSymbol } from '@/entities/market/symbol';
-import { formatWon } from '@/shared/lib';
+import { formatWon, toast } from '@/shared/lib';
 import { SymbolSearchInput } from '@/shared/ui';
 import { TradeConfirm } from './components/trade-confirm';
 
@@ -31,6 +31,8 @@ interface FormTradeProps {
    * 종목이 바뀌면 호출부가 `key={symbol.code}` 로 폼을 갈아끼운다.
    */
   symbol?: SeedSymbol | null;
+  /** 체결이 성공하면 부른다 — 이 폼을 담은 Modal 을 닫는 용도. */
+  onDone?: () => void;
 }
 
 /**
@@ -48,10 +50,10 @@ interface FormTradeProps {
  * %버튼은 예수금(매수)·보유수량(매도)의 25/50/75/100% 로 수량을 잡아 준다.
  *
  * 체결가는 서버가 관측한 현재가로 정해지므로 단가 입력이 없다. 성공하면 포트폴리오·
- * 체결이력·리더보드를 무효화한다 — 여러 슬라이스를 건드리는 조합이라 이 features
- * 계층에서 한다(엔티티끼리 직접 참조하지 않는다).
+ * 체결이력·리더보드를 무효화하고, **우상단 공통 알림(toast)으로 체결을 알린 뒤 `onDone`으로
+ * Modal 을 닫는다** — 여러 슬라이스를 건드리는 조합이라 이 features 계층에서 한다.
  */
-export const FormTrade = ({ symbol }: FormTradeProps = {}) => {
+export const FormTrade = ({ symbol, onDone }: FormTradeProps = {}) => {
   const [values, setValues] = useState<TradeFormValues>(INITIAL);
   const [validationError, setValidationError] = useState<string | null>(null);
   const queryClient = useQueryClient();
@@ -108,10 +110,14 @@ export const FormTrade = ({ symbol }: FormTradeProps = {}) => {
     if (message) return;
     if (!preview || preview.blockedReason !== null) return;
     trade.mutate(toTradeRequest(formValues), {
-      onSuccess: () => {
+      onSuccess: (response) => {
         void queryClient.invalidateQueries({ queryKey: portfolioQueries.all() });
         void queryClient.invalidateQueries({ queryKey: leaderboardQueries.all() });
-        picker.reset();
+        const { side, name, quantity, price } = response.trade;
+        toast.success(
+          `${SIDE_LABEL[side]} 체결 — ${name} ${quantity.toLocaleString('ko-KR')}주 @ ${formatWon(price)}원`,
+        );
+        onDone?.();
       },
     });
   };
@@ -198,13 +204,6 @@ export const FormTrade = ({ symbol }: FormTradeProps = {}) => {
         {validationError ? <p className="state state--error">{validationError}</p> : null}
         {trade.isError ? (
           <p className="state state--error">체결 실패: {trade.error.message}</p>
-        ) : null}
-        {trade.data ? (
-          <p className="state state--ok">
-            {SIDE_LABEL[trade.data.trade.side]} 체결 — {trade.data.trade.name}{' '}
-            {trade.data.trade.quantity}주 @ {formatWon(trade.data.trade.price)}원 (수수료·세금{' '}
-            {formatWon(trade.data.trade.fee + trade.data.trade.tax)}원)
-          </p>
         ) : null}
 
         <button type="submit" className={'btn-trade btn-trade--' + values.side} disabled={!canSubmit}>

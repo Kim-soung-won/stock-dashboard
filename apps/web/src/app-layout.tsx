@@ -5,7 +5,7 @@ import { leaderboardQueries } from '@/entities/competition/leaderboard';
 import { portfolioQueries } from '@/entities/competition/portfolio';
 import { healthQueries } from '@/entities/system/health';
 import { formatWon, menuItems, pathKeys, useTheme } from '@/shared/lib';
-import { DebugPanel, ModeToggle, ThemeToggle } from '@/shared/ui';
+import { DebugPanel, ModeToggle, ThemeToggle, ToastContainer } from '@/shared/ui';
 import { UserMenu } from './user-menu';
 
 /**
@@ -97,6 +97,9 @@ export const AppLayout = () => {
       <main className="shell__main">
         <Outlet />
       </main>
+
+      {/* 공통 알림(체결 등) — 화면 우상단에 쌓인다. */}
+      <ToastContainer />
 
       {/* 개발자도구 없이도 원인을 볼 수 있는 창구. Ctrl+Shift+D */}
       <DebugPanel />

@@ -40,7 +40,7 @@ React + Vite 대시보드(FSD 4계층). 이 파일은 **이 앱의 기능 인벤
 | auth/login | `form-login` | 닉네임+PIN 참가/로그인 |
 | competition/leaderboard | `table-leaderboard`·`chart-leaderboard` | 실시간 순위표(WS) + **일별 종가 추이 라인차트**(ECharts, 최근 30일, 일별 스냅샷 REST) |
 | competition/portfolio | `summary-portfolio`·`table-holdings`·`table-trades` | 포트폴리오 요약·보유·체결 |
-| competition/trade | `form-trade`(+`trade-confirm` 코로케이션) | 시장가 페이퍼 매매 — **차트 우상단 "주문" 버튼이 여는 Modal**(상시 표시 안 함). 종목명 검색 + `symbol` 프리필, **%프리셋(예수금·보유수량의 25/50/75/100%)**, 수량 바뀔 때마다 **예상 주문금액·체결 후 예수금 상시 노출**(Modal 자체가 확인), **장 운영시간 밖 잠금**, 확정 하나로 체결 |
+| competition/trade | `form-trade`(+`trade-confirm` 코로케이션) | 시장가 페이퍼 매매 — **차트 우상단 "주문" 버튼이 여는 Modal**(상시 표시 안 함). 종목명 검색 + `symbol` 프리필, **%프리셋(예수금·보유수량의 25/50/75/100%)**, 수량 바뀔 때마다 **예상 주문금액·체결 후 예수금 상시 노출**(Modal 자체가 확인), **장 운영시간 밖 잠금**, 확정 하나로 체결. **체결되면 우상단 toast 로 알리고(`onDone`) Modal 을 닫는다** |
 | market/chart | `chart-candle` | 봉 차트(ECharts). 헤더에 **종목명** 표기(`name` prop) |
 | market/quote | `table-watchlist`·`form-add-watch` | 관심종목 실시간 시세표 + **종목명 검색 추가 폼**(대시보드·관심종목 페이지 공용) |
 | market/ranking | `table-ranking` | 순위표(인기·시가총액·거래량·거래대금·등락률) + **★ 관심 토글** |
@@ -68,6 +68,7 @@ React + Vite 대시보드(FSD 4계층). 이 파일은 **이 앱의 기능 인벤
 | 프로필 드롭다운 | 내 화면 4개 + 로그아웃(바깥 클릭·Escape·경로 변경 시 닫힘) | `src/user-menu.tsx` |
 | 사용자 식별 | 모든 요청에 `X-User-Id`(디바이스 id) 첨부 | `shared/api/base`, `shared/lib/client-id.ts` |
 | 디버그 패널 | 에러·쿼리 실패·실시간 변화 창구(`Ctrl+Shift+D`) | `shared/ui/debug-panel` |
+| 공통 알림 (toast) | 어디서든 `toast.success/error/info` → 화면 **우상단** 스택(4초 자동 소멸). 셸에 `ToastContainer` 1회 마운트. 예: 매수/매도 체결 | `shared/lib/toast-store.ts`, `shared/ui/toast` |
 | 공용 UI | `Panel`·`Dialog`·`StatusDot`·`ValueText`·`ErrorBoundary`·`QueryErrorBoundary`·`StaleOverlay` | `shared/ui` |
 | 다이얼로그 | 네이티브 `<dialog>` + `showModal()` — 포커스 트랩·Esc·배경은 브라우저가 처리. `size="wide"`(720px)로 넓힐 수 있다 | `shared/ui/dialog` |
 | 디자인 토큰 | 타입 스케일·컨트롤 높이·여백·모서리 (아래 표) | `src/index.css` `:root` |

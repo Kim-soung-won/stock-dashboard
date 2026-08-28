@@ -15,3 +15,5 @@ export { queryClient } from './query-client';
 export { realtimeClient } from './realtime-client';
 export type { Theme } from './theme-store';
 export { themeStore, useTheme } from './theme-store';
+export type { Toast, ToastTone } from './toast-store';
+export { toast, toastStore, useToasts } from './toast-store';

@@ -50,16 +50,22 @@ export const SymbolsPage = () => {
       </div>
 
       {/* 주문은 상시 표시하지 않고 차트 우상단 버튼으로 Modal 을 띄운다. */}
-      <Dialog
-        open={isTradeOpen}
-        onClose={() => setIsTradeOpen(false)}
-        title={'주문 — ' + symbolLabel(selected)}
-        size="wide"
-      >
-        <ErrorBoundary context="symbols:trade">
-          <FormTrade key={selected.code} symbol={selected} />
-        </ErrorBoundary>
-      </Dialog>
+      {isTradeOpen && (
+        <Dialog
+          open
+          onClose={() => setIsTradeOpen(false)}
+          title={'주문 — ' + symbolLabel(selected)}
+          size="wide"
+        >
+          <ErrorBoundary context="symbols:trade">
+            <FormTrade
+              key={selected.code}
+              symbol={selected}
+              onDone={() => setIsTradeOpen(false)}
+            />
+          </ErrorBoundary>
+        </Dialog>
+      )}
     </div>
   );
 };

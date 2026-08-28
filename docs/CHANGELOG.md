@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-08-28
+
+### 공통 알림(toast) — 매수/매도 체결 시 우상단 표출
+어디서든 `toast.success/error/info`(shared/lib)로 밀어 넣으면 화면 **우상단**에 쌓이고 4초 뒤
+자동으로 사라지는 공통 알림을 추가했다. 앱 셸에 `ToastContainer`를 한 번 마운트한다
+(store 는 mode-store 와 같은 `useSyncExternalStore` 패턴, `toast-store.spec` 로 계약 고정).
+- **주문 Modal**: 체결이 성공하면 인라인 성공문구 대신 **우상단 toast 로 알리고 Modal 을 닫는다**
+  (`onDone`). 네이티브 `<dialog>` 는 top layer 라 열린 채로는 toast 가 가려지므로, 성공 시 닫아
+  toast 가 페이지 위에 보이게 했다. 세 화면(메인·종목 탐색·관심종목) 모두 모달을 조건부 마운트로
+  바꿔 열 때마다 폼이 새로 뜬다.
+
 ## 2026-08-27
 
 ### 주문 UI 를 차트 우상단 버튼 + Modal 로 이동 (%프리셋·예상금액 상시 노출)

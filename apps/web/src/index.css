@@ -1708,3 +1708,57 @@ button:disabled {
 .badge--season-ended {
   color: var(--text-dim);
 }
+
+/* ---------- 공통 알림 (toast) — 화면 우상단 스택 */
+.toast-container {
+  position: fixed;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-width: min(360px, calc(100vw - 2 * var(--sp-3)));
+  pointer-events: none; /* 컨테이너는 클릭 통과, 각 toast 만 받는다 */
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-elev);
+  border: var(--bw2) solid var(--line);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* tone 은 왼쪽 테두리 색으로 구분한다. */
+.toast--success {
+  border-left-color: var(--accent);
+}
+.toast--error {
+  border-left-color: var(--down);
+}
+.toast--info {
+  border-left-color: var(--text-dim);
+}
+
+.toast__msg {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.toast__close {
+  width: auto;
+  min-height: var(--ctl-h-sm);
+  padding: 0 var(--sp-1);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--text-dim);
+}

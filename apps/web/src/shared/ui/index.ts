@@ -10,4 +10,5 @@ export { StatusDot } from './status-dot';
 export { SymbolSearchInput } from './symbol-search-input';
 export type { SymbolOption } from './symbol-search-input';
 export { ThemeToggle } from './theme-toggle';
+export { ToastContainer } from './toast';
 export { ValueText } from './value-text';

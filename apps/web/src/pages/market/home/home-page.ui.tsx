@@ -111,16 +111,22 @@ export const HomePage = () => {
 
       {/* 주문은 화면을 상시 차지하지 않고 Modal 로 띄운다. 종목이 바뀌면 폼을 갈아끼운다
           (key) — 수량·구분도 새 종목 기준으로 다시 정한다. */}
-      <Dialog
-        open={isTradeOpen}
-        onClose={() => setIsTradeOpen(false)}
-        title={'주문 — ' + symbolLabel(selected)}
-        size="wide"
-      >
-        <ErrorBoundary context="home:trade">
-          <FormTrade key={selected.code} symbol={selected} />
-        </ErrorBoundary>
-      </Dialog>
+      {isTradeOpen && (
+        <Dialog
+          open
+          onClose={() => setIsTradeOpen(false)}
+          title={'주문 — ' + symbolLabel(selected)}
+          size="wide"
+        >
+          <ErrorBoundary context="home:trade">
+            <FormTrade
+              key={selected.code}
+              symbol={selected}
+              onDone={() => setIsTradeOpen(false)}
+            />
+          </ErrorBoundary>
+        </Dialog>
+      )}
     </div>
   );
 };
