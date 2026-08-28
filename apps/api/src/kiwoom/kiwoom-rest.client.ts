@@ -53,22 +53,32 @@ export class KiwoomRestClient {
 
     const { rest } = kiwoomHosts(this.env);
     const token = await this.tokenService.getToken();
-    const response = await fetch(`${rest}${urlOf(apiId)}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json;charset=UTF-8',
-        authorization: `Bearer ${token}`,
-        'api-id': apiId,
-        'cont-yn': options.contYn ?? 'N',
-        'next-key': options.nextKey ?? '',
-      },
-      body: JSON.stringify(this.normalizeBody(body)),
-    });
 
-    const payload = (await response.json()) as Record<string, unknown> & {
-      return_code?: number;
-      return_msg?: string;
-    };
+    // 키움으로의 네트워크 실패(fetch failed)는 우리 BFF 버그가 아니라 **키움 연결** 문제다.
+    // 그대로 두면 AllExceptionsFilter 가 500(kiwoomCode:null)로 내보내 BFF 오류와 구분이 안 되므로,
+    // 여기서 KiwoomApiError('NETWORK') 로 승격해 프론트가 "키움 API 연결 실패"로 표시하게 한다.
+    let response: Response;
+    let payload: Record<string, unknown> & { return_code?: number; return_msg?: string };
+    try {
+      response = await fetch(`${rest}${urlOf(apiId)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json;charset=UTF-8',
+          authorization: `Bearer ${token}`,
+          'api-id': apiId,
+          'cont-yn': options.contYn ?? 'N',
+          'next-key': options.nextKey ?? '',
+        },
+        body: JSON.stringify(this.normalizeBody(body)),
+      });
+      payload = (await response.json()) as typeof payload;
+    } catch (networkError) {
+      throw new KiwoomApiError(
+        apiId,
+        'NETWORK',
+        `키움 API 연결 실패: ${(networkError as Error).message}`,
+      );
+    }
 
     // HTTP 200 이어도 return_code 로 성패를 판정해야 한다.
     const returnCode = payload.return_code;

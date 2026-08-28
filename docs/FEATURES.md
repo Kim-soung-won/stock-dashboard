@@ -83,6 +83,7 @@
 | 종목 라벨 → 종목 탐색 바로가기 | ✅ | 모든 종목명/코드 라벨 클릭 → `/market/symbols?q=<code>` 검색 | `shared/ui/symbol-link` |
 | UI 테마 (도트/터미널) + 다크/라이트 | 🟢 | 헤더 토글, CSS 변수 | — |
 | 에러 리포트·디버그 패널 | ✅ | `Ctrl+Shift+D` | `error-report`·`debug-log`·`error-boundary` |
+| 오류 출처 배지 (키움/세션/네트워크/BFF/앱) | ✅ | 에러 패널·디버그 패널 | `error-report.spec` |
 
 ## 알아둘 점 (⚠️)
 

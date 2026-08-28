@@ -33,7 +33,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('test')).toBeTruthy();
   });
 
-  it('ApiError 는 키움 코드와 원문까지 보여준다 — 디버깅의 핵심 정보', () => {
+  it('ApiError 는 출처(키움 API)와 코드·원문까지 보여준다 — 디버깅의 핵심 정보', () => {
     render(
       <ErrorBoundary context="quote">
         <Boom
@@ -44,9 +44,10 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText('키움 8030')).toBeTruthy();
+    // 출처 배지(키움 API) + 제목에 인증·코드 + 원문
+    expect(screen.getByText('키움 API')).toBeTruthy();
+    expect(screen.getByText(/키움 API 인증 오류 \(8030\)/)).toBeTruthy();
     expect(screen.getByText(/투자구분/)).toBeTruthy();
-    expect(screen.getByText('API 오류 (code 2)')).toBeTruthy();
   });
 
   it('잡은 예외는 콘솔에도 남긴다 — 화면을 닫아도 추적할 수 있어야 한다', () => {

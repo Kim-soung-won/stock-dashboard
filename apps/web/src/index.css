@@ -1171,6 +1171,36 @@ button:disabled {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* 오류 출처 배지 — 누구 탓인지(키움/세션/네트워크/BFF/앱)를 색으로 즉시 구분. */
+.error-fallback__source {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  border: var(--bw2) solid var(--line);
+  white-space: nowrap;
+}
+.error-fallback__source--kiwoom {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.error-fallback__source--session {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.error-fallback__source--network {
+  color: var(--down);
+  border-color: var(--down);
+}
+.error-fallback__source--bff {
+  color: var(--up);
+  border-color: var(--up);
+}
+.error-fallback__source--app {
+  color: var(--text-dim);
+}
+
 .error-fallback__message {
   margin: 0 0 4px;
 }

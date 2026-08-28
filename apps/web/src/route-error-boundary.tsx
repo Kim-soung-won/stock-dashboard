@@ -20,6 +20,8 @@ export const RouteErrorBoundary = () => {
           report={{
             title: `${error.status} ${error.statusText}`,
             message: typeof error.data === 'string' ? error.data : '요청한 경로를 찾을 수 없습니다',
+            source: 'app',
+            sourceLabel: '앱',
             code: error.status,
             kiwoomCode: null,
             detail: null,

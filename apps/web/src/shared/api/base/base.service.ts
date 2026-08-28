@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { authStore } from '@/shared/lib/auth-store';
 import { getClientId } from '@/shared/lib/client-id';
+import { toast } from '@/shared/lib/toast-store';
 
 /**
  * BFF 호출 공용 인프라 (도메인 아님 — 수정 시 전체에 영향).
@@ -40,9 +41,12 @@ const request = async (path: string, init?: RequestInit): Promise<unknown> => {
     },
   });
 
-  // 토큰 만료/무효는 401 로 온다. 남은 토큰이 재요청을 계속 실패시키지 않도록 비운다.
-  if (response.status === 401) {
+  // 토큰 만료/무효는 401 로 온다. 남은 토큰이 재요청을 계속 실패시키지 않도록 비우고
+  // (→ RequireAuth 가 로그인 화면으로 보낸다), 세션이 있던 경우에만 사용자에게 알린다.
+  // getToken() 가드로 병렬 401 이 와도 토스트는 한 번만 뜬다(첫 401 이 비우면 나머지는 null).
+  if (response.status === 401 && authStore.getToken()) {
     authStore.clear();
+    toast.error('세션이 만료되었습니다. 다시 로그인해 주세요.');
   }
 
   const body: unknown = await response.json().catch(() => null);

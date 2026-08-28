@@ -30,10 +30,10 @@ export const ErrorFallback = ({ report, context, onRetry }: ErrorFallbackProps) 
   return (
     <div className="error-fallback" role="alert">
       <div className="error-fallback__head">
+        <span className={'error-fallback__source error-fallback__source--' + report.source}>
+          {report.sourceLabel}
+        </span>
         <strong className="error-fallback__title">{report.title}</strong>
-        {report.kiwoomCode ? (
-          <span className="error-fallback__code">키움 {report.kiwoomCode}</span>
-        ) : null}
         {context ? <span className="error-fallback__context">{context}</span> : null}
       </div>
 

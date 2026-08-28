@@ -132,8 +132,11 @@ python .claude/skills/kiwoom-api/scripts/kiwoom_spec.py errors 8005
 - 화면 우하단 **디버그 패널**(`Ctrl+Shift+D`)에 에러·쿼리 실패·실시간 세션 변화가 쌓인다.
   개발자도구를 열 수 없는 환경을 전제로 만들었다. 새 실패 경로를 추가할 때는
   `debugLog.push`/`pushError` 로 같은 창구에 남긴다.
-- 에러 패널·디버그 패널 모두 **키움 코드**(`8030`/`8010`/`1700` …)를 그대로 노출한다.
-  원인 판별은 HTTP 상태가 아니라 이 코드로 한다 → `kiwoom_spec.py errors <코드>`.
+- 에러 패널·디버그 패널 모두 **키움 코드**(`8030`/`8010`/`1700` …)를 그대로 노출하고,
+  **오류 출처 배지**로 `키움 API`(인증/유량/연결) · `세션`(경쟁 401) · `네트워크`(브라우저↔BFF) ·
+  `BFF` · `앱`을 색으로 구분한다(`toErrorReport` 가 분류). 키움 인증(8005/8010)과 경쟁 세션(401)을
+  헷갈리지 않게 하는 것이 목적. 키움으로의 `fetch failed` 는 BFF 가 `KiwoomApiError('NETWORK')` 로
+  태깅해 "키움 연결 실패"로 뜬다. 원인 판별은 HTTP 상태가 아니라 이 코드로 한다 → `kiwoom_spec.py errors <코드>`.
 - BFF 로그는 `apps/api` 콘솔. 토큰 실패는 `tokenFailureHint()` 가 조치 문구까지 만들어 준다.
 
 ## 환경
