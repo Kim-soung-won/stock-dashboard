@@ -31,15 +31,38 @@ const makeService = (snapshots: unknown[], portfolios: unknown[]) => {
     portfolio: { findMany: vi.fn().mockResolvedValue(portfolios) },
   } as unknown as PrismaService;
   const season = { getActiveSeasonRow: vi.fn().mockResolvedValue(seasonRow) } as unknown as SeasonService;
-  // 생성자의 나머지 의존성은 getHistory 에서 쓰이지 않으므로 빈 객체로 둔다.
+  // 생성자의 나머지 의존성은 getHistory 에서 쓰이지 않으므로 빈 객체로 둔다(env 는 prod).
   const service = new LeaderboardService(
     prisma,
     season,
     {} as never,
     {} as never,
     { on: vi.fn() } as never,
+    { NODE_ENV: 'production' } as never,
   );
   return { service, prisma };
+};
+
+/** 스냅샷 크론 게이팅 검증용 — 오늘치 count·createMany 를 관측한다. */
+const makeSnapshotService = (nodeEnv: string) => {
+  const count = vi.fn().mockResolvedValue(1); // 오늘 이미 있음 → compute 까지 안 간다
+  const createMany = vi.fn();
+  const prisma = {
+    portfolioSnapshot: { count, createMany, findMany: vi.fn() },
+    portfolio: { findMany: vi.fn().mockResolvedValue([]) },
+  } as unknown as PrismaService;
+  const season = {
+    getActiveSeasonRow: vi.fn().mockResolvedValue(seasonRow),
+  } as unknown as SeasonService;
+  const service = new LeaderboardService(
+    prisma,
+    season,
+    {} as never,
+    {} as never,
+    { on: vi.fn() } as never,
+    { NODE_ENV: nodeEnv } as never,
+  );
+  return { service, count, createMany };
 };
 
 const names = (entries: [string, string][]) => new Map(entries);
@@ -165,5 +188,22 @@ describe('buildDailyHistory (고정 창 windowDays=3, 오늘=08-27)', () => {
 
   it('스냅샷이 하나도 없으면 빈 배열이다', () => {
     expect(buildDailyHistory([], names([]), nowC, 30)).toEqual([]);
+  });
+});
+
+/**
+ * 스냅샷 적재는 prod 에서만 한다 — 로컬 dev 가 공유 DB 에 붙어도 중복 적재하지 않게.
+ */
+describe('LeaderboardService.snapshotDaily (prod 게이팅)', () => {
+  it('prod 가 아니면 적재 경로에 진입조차 하지 않는다', async () => {
+    const { service, count } = makeSnapshotService('development');
+    await service.snapshotDaily();
+    expect(count).not.toHaveBeenCalled();
+  });
+
+  it('prod 면 적재 경로를 실행한다(오늘 중복 가드까지 진입)', async () => {
+    const { service, count } = makeSnapshotService('production');
+    await service.snapshotDaily();
+    expect(count).toHaveBeenCalledTimes(1);
   });
 });

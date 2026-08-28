@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   Logger,
   OnApplicationBootstrap,
@@ -6,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import type { Leaderboard, LeaderboardEntry, LeaderboardHistory } from '@stock/contracts';
+import { ENV, type Env } from '../config/env';
 import { KiwoomWsSession } from '../kiwoom/kiwoom-ws.session';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
@@ -145,6 +147,7 @@ export class LeaderboardService implements OnApplicationBootstrap, OnApplication
     private readonly pricebook: PricebookService,
     private readonly gateway: RealtimeGateway,
     private readonly wsSession: KiwoomWsSession,
+    @Inject(ENV) private readonly env: Env,
   ) {
     // 보유 종목 시세가 갱신될 때마다 다음 flush 에서 다시 계산하도록 표시한다.
     this.wsSession.on('real', (item) => {
@@ -161,9 +164,17 @@ export class LeaderboardService implements OnApplicationBootstrap, OnApplication
     if (this.timer) clearInterval(this.timer);
   }
 
-  /** 일별 종가 스냅샷 — 평일 장마감 15:30(KST)에 하루 한 점씩 적재한다(라인차트 시계열). */
+  /**
+   * 일별 종가 스냅샷 — 평일 장마감 15:30(KST)에 하루 한 점씩 적재한다(라인차트 시계열).
+   * **prod 에서만 적재한다.** 로컬 dev 가 공유 DB(같은 Supabase)에 붙어도 중복 적재하지 않게,
+   * 배포 이미지가 박는 NODE_ENV=production 일 때만 실행한다.
+   */
   @Cron(SNAPSHOT_CRON, { timeZone: SNAPSHOT_TIMEZONE })
   async snapshotDaily(): Promise<void> {
+    if (this.env.NODE_ENV !== 'production') {
+      this.logger.log(`스냅샷 스킵 — prod 아님 (NODE_ENV=${this.env.NODE_ENV})`);
+      return;
+    }
     await this.snapshot();
   }
 

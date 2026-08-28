@@ -15,6 +15,12 @@ for (const candidate of [resolve(process.cwd(), '../../.env'), resolve(process.c
 }
 
 const envSchema = z.object({
+  /**
+   * 실행 환경. Docker 런타임 이미지가 `production` 을 박고, 로컬 `pnpm dev` 에는 없다(기본 development).
+   * 일별 스냅샷 크론처럼 **공유 DB 에 쓰는 prod 전용 동작**을 이 값으로 가른다 — 로컬 dev 가
+   * 배포 서버와 같은 DB 에 붙어도 스냅샷을 중복 적재하지 않게 한다.
+   */
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   KIWOOM_APP_KEY: z.string().min(1, 'KIWOOM_APP_KEY 가 필요합니다'),
   KIWOOM_SECRET_KEY: z.string().min(1, 'KIWOOM_SECRET_KEY 가 필요합니다'),
   /** mock 이 기본값. real 로 바꾸면 실제 주문이 체결된다. */

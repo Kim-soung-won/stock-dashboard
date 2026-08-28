@@ -49,7 +49,7 @@ NestJS BFF(토큰·REST 프록시·단일 WS 세션·주문 저널·페이퍼 �
 | 채널 | 설명 | 위치 |
 | --- | --- | --- |
 | `WS /ws` | 단일 실시간 게이트웨이. 시세 틱(0B 등) 구독/팬아웃, 경쟁 `leaderboard` 2초 팬아웃, `sessionState`/`error` 브로드캐스트 | `realtime/` |
-| (크론) `SNAPSHOT_CRON` | 평일 15:30(KST) 일별 종가 스냅샷 적재(`@nestjs/schedule`) — 추이 라인차트용 시계열 | `competition/leaderboard.service.ts` |
+| (크론) `SNAPSHOT_CRON` | 평일 15:30(KST) 일별 종가 스냅샷 적재(`@nestjs/schedule`) — 추이 라인차트용 시계열. **prod(`NODE_ENV=production`)에서만 적재**(로컬 dev 가 공유 DB 에 중복 쓰기 방지) | `competition/leaderboard.service.ts` |
 
 ## 횡단 관심사
 
@@ -57,7 +57,7 @@ NestJS BFF(토큰·REST 프록시·단일 WS 세션·주문 저널·페이퍼 �
 | --- | --- | --- |
 | API 문서(Swagger) | `/docs` — zod 계약에서 OpenAPI 생성(데코레이터 없음) | `docs/openapi.ts` |
 | 예외 봉투화 | 모든 예외를 `{ code, message, data }` 로 변환 | `common/all-exceptions.filter.ts` |
-| 환경설정 | 루트 `.env` 로드 + zod 검증, `KIWOOM_ENV`·`ACCOUNT_ENABLED` 스위치 | `config/env.ts` |
+| 환경설정 | 루트 `.env` 로드 + zod 검증, `KIWOOM_ENV`·`ACCOUNT_ENABLED` 스위치, `NODE_ENV`(prod 전용 동작 판별 — 스냅샷 크론) | `config/env.ts` |
 | 실계좌 조회 스위치 | `ACCOUNT_ENABLED=false` 면 `/api/account/*` 를 503 으로 막음 | `account/account-enabled.guard.ts` |
 
 ## 테스트
