@@ -23,6 +23,8 @@ RUN pnpm build:packages && pnpm --filter @stock/web build
 
 # ---- 서빙 ----
 FROM nginx:1.27-alpine AS runtime
+# 서버 시간대 KST — nginx 로그를 KST 로 찍는다(nginx:1.27-alpine 은 TZ 만으로 이 존을 해석).
+ENV TZ=Asia/Seoul
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 10888
